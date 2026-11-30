@@ -443,6 +443,7 @@ body.view-home #lang-button { display: none; }
 .event-spots.is-few { color: var(--maroon); font-weight: 700; }   /* 3 or fewer left */
 .event-note { max-width: 26em; margin: 4px auto 0; }
 .icon { margin-right: .3em; font-weight: 400; }
+.icon-gap { margin-left: 1em; }   /* space between the date and the time */
 
 /* fabric dot between sessions */
 .sep {
