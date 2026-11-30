@@ -58,6 +58,8 @@ const T = {
     noneHome: 'Er zijn nu geen sessies gepland. Kijk binnenkort weer!',
     homeLoadError: 'De sessies kunnen nu niet geladen worden. Wil je meedoen? Mail naar ',
     full: 'vol',
+    spotsOne: 'Nog 1 plek vrij',
+    spotsMany: 'Nog {n} plekken vrij',
     join: 'Ik doe mee',
     noneSignup: 'Er zijn nu geen komende sessies. Kijk binnenkort weer!',
     notOpen: 'Online aanmelden is nog niet open.',
@@ -93,6 +95,8 @@ const T = {
     noneHome: 'No sessions planned right now. Check back soon!',
     homeLoadError: "The sessions can't be loaded right now. To join one, email ",
     full: 'full',
+    spotsOne: '1 spot left',
+    spotsMany: '{n} spots left',
     join: "I'll join",
     noneSignup: 'There are no upcoming sessions right now. Check back soon!',
     notOpen: "Signing up online isn't open yet.",
@@ -350,6 +354,13 @@ function renderSignupSessions() {
     if (time) { const tm = el('div', 'event-time'); tm.append(icon('🕐'), time); text.append(tm); }
     if (ev.location) { const w = el('div', 'event-where'); w.append(icon('📍'), ev.location); text.append(w); }
     if (ev.cost) { const c = el('div', 'event-cost'); c.append(icon('🪙'), ev.cost); text.append(c); }
+    // free spots (only for sessions with a maximum; the script sends spotsLeft)
+    if (!ev.full && typeof ev.spotsLeft === 'number') {
+      const n = ev.spotsLeft;
+      const s = el('div', 'event-spots' + (n <= 3 ? ' is-few' : ''));
+      s.append(icon('🪑'), n === 1 ? t('spotsOne') : t('spotsMany').replace('{n}', n));
+      text.append(s);
+    }
 
     if (ev.full) {
       const card = el('div', 'event is-full');
