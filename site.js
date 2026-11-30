@@ -63,7 +63,11 @@ const T = {
     notOpen: 'Online aanmelden is nog niet open.',
     cantLoad: 'Sorry, de sessies kunnen nu niet geladen worden.',
     mailHow: ['Wil je meedoen? Stuur een mail naar ', ' met je naam en de sessie waar je bij wilt zijn.'],
-    errChoose: 'Kies minstens één sessie.',
+    errChoose: 'Kies minstens één sessie, of vink aan dat je op de hoogte wilt blijven.',
+    updatesTitle: 'Nog geen tijd om mee te doen?',
+    updatesText: 'Laat je naam en e-mail achter, dan houden we je op de hoogte van nieuwe sessies.',
+    updatesJoin: 'Houd me op de hoogte',
+    thanksUpdates: 'Dankjewel! We houden je op de hoogte van nieuwe sessies. :)',
     errReturning: 'Laat ons weten of je al eens geweest bent.',
     errName: 'Vul je naam in.',
     errEmail: 'Vul een geldig e-mailadres in.',
@@ -94,7 +98,11 @@ const T = {
     notOpen: "Signing up online isn't open yet.",
     cantLoad: "Sorry, the sessions can't be loaded right now.",
     mailHow: ['To join a session, send an email to ', " with your name and the session you'd like to join."],
-    errChoose: 'Please choose at least one session.',
+    errChoose: 'Please choose at least one session, or tick that you want to stay in touch.',
+    updatesTitle: 'No time to join yet?',
+    updatesText: "Leave your name and email, and we'll let you know about new sessions.",
+    updatesJoin: 'Keep me posted',
+    thanksUpdates: "Thank you! We'll let you know about new sessions. :)",
     errReturning: 'Please tell us whether you have joined before.',
     errName: 'Please enter your name.',
     errEmail: 'Please enter a valid email address.',
@@ -317,9 +325,10 @@ function renderSignupSessions() {
 
   // keep what someone already ticked when the list is redrawn
   const ticked = new Set([...box.querySelectorAll('input[name=events]:checked')].map((b) => b.value));
+  const wantsUpdates = !!box.querySelector('input[name=updates]:checked');
   const events = upcoming();
   box.replaceChildren();
-  if (!events.length) { box.append(el('p', 'empty', t('noneSignup'))); return; }
+  if (!events.length) box.append(el('p', 'empty', t('noneSignup')));
 
   const icon = (symbol, extra) => {
     const s = el('span', 'icon' + (extra ? ' ' + extra : ''), symbol);
@@ -360,6 +369,22 @@ function renderSignupSessions() {
     card.append(text, join);
     box.append(card);
   });
+
+  // last option: no session for now, but stay in touch about new ones
+  const sep = el('div', 'sep');
+  sep.setAttribute('aria-hidden', 'true');
+  const text = el('div');
+  text.append(el('div', 'event-title', t('updatesTitle')), el('div', 'event-note', t('updatesText')));
+  const check = el('input');
+  check.type = 'checkbox';
+  check.name = 'updates';
+  check.value = 'yes';
+  check.checked = wantsUpdates;
+  const join = el('span', 'join');
+  join.append(check, t('updatesJoin'));
+  const card = el('label', 'event event-updates');
+  card.append(text, join);
+  box.append(sep, card);
 }
 
 // Kept in this browser tab for 10 minutes, so a reload shows them at once.
@@ -420,14 +445,18 @@ function showMsg(kind, key, opts) {
   renderMessage();
 }
 
-// Newcomers only: email and instrument are required; the rest is optional.
-function setNewcomer(isNew) {
-  $('new-fields').hidden = !isNew;
-  $('email').required = isNew;
+// Newcomers give email and instrument (required) and a few optional things.
+// People who want to stay in touch give their email (also returning players).
+function updateFields() {
+  const isNew = !!form.querySelector('input[name=returning][value=no]:checked');
+  const updates = !!form.querySelector('input[name=updates]:checked');
+  $('new-fields').hidden = !(isNew || updates);
+  $('new-fields').querySelectorAll('.new-only').forEach((f) => { f.hidden = !isNew; });
+  $('email').required = isNew || updates;
   $('instrument').required = isNew;
 }
 form.addEventListener('change', (e) => {
-  if (e.target.name === 'returning') setNewcomer(e.target.value === 'no');
+  if (e.target.name === 'returning' || e.target.name === 'updates') updateFields();
 });
 
 function setSubmitText(sending) {
@@ -441,22 +470,24 @@ form.addEventListener('submit', async (e) => {
 
   const fd = new FormData(form);
   const events = fd.getAll('events');
+  const updates = fd.get('updates') === 'yes';
   const returning = fd.get('returning');
   const isNew = returning === 'no';
   const v = (k) => (fd.get(k) || '').trim();
   const name = v('name'), email = v('email'), instrument = v('instrument');
 
-  if (!events.length) return showMsg('err', 'errChoose');
-  if (!returning) return showMsg('err', 'errReturning');
+  if (!events.length && !updates) return showMsg('err', 'errChoose');
+  if (events.length && !returning) return showMsg('err', 'errReturning');
   if (!name) { $('name').focus(); return showMsg('err', 'errName'); }
-  if (isNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('email').focus(); return showMsg('err', 'errEmail'); }
-  if (isNew && !instrument) { $('instrument').focus(); return showMsg('err', 'errInstrument'); }
+  if ((isNew || updates) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('email').focus(); return showMsg('err', 'errEmail'); }
+  if (isNew && events.length && !instrument) { $('instrument').focus(); return showMsg('err', 'errInstrument'); }
 
   const payload = {
     events,
+    updates,
     returning: !isNew,
     name,
-    email: isNew ? email : '',
+    email: isNew || updates ? email : '',
     instrument: isNew ? instrument : '',
     experience: isNew ? v('experience') : '',
     note: isNew ? v('note') : '',
@@ -488,9 +519,9 @@ form.addEventListener('submit', async (e) => {
       throw new Error('not saved');
     }
 
-    showMsg('ok', 'thanks', { extra: data.full && data.full.length ? data.full.join('; ') : '' });
+    showMsg('ok', events.length ? 'thanks' : 'thanksUpdates', { extra: data.full && data.full.length ? data.full.join('; ') : '' });
     form.reset();
-    setNewcomer(false);
+    updateFields();
     if (sessionsState !== 'demo') loadSessions();   // a session may have just filled up
   } catch (err) {
     showMsg('err', err instanceof TypeError ? 'errNetwork' : 'errGeneric', { withMail: true });
