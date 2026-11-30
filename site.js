@@ -358,7 +358,7 @@ function renderSignupSessions() {
     if (!ev.full && typeof ev.spotsLeft === 'number') {
       const n = ev.spotsLeft;
       const s = el('div', 'event-spots' + (n <= 3 ? ' is-few' : ''));
-      s.append(icon('🪑'), n === 1 ? t('spotsOne') : t('spotsMany').replace('{n}', n));
+      s.append(n === 1 ? t('spotsOne') : t('spotsMany').replace('{n}', n));
       text.append(s);
     }
 
