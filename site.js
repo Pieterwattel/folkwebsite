@@ -65,7 +65,7 @@ const T = {
     mailHow: ['Wil je meedoen? Stuur een mail naar ', ' met je naam en de sessie waar je bij wilt zijn.'],
     errChoose: 'Kies minstens één sessie, of vink aan dat je op de hoogte wilt blijven.',
     updatesTitle: 'Nog geen tijd om mee te doen?',
-    updatesText: 'Laat je naam en e-mail achter, dan houden we je op de hoogte van nieuwe sessies.',
+    updatesText: 'Vul je gegevens in, dan houden we je op de hoogte van nieuwe sessies.',
     updatesJoin: 'Houd me op de hoogte',
     thanksUpdates: 'Dankjewel! We houden je op de hoogte van nieuwe sessies. :)',
     errReturning: 'Laat ons weten of je je al eerder hebt aangemeld.',
@@ -100,7 +100,7 @@ const T = {
     mailHow: ['To join a session, send an email to ', " with your name and the session you'd like to join."],
     errChoose: 'Please choose at least one session, or tick that you want to stay in touch.',
     updatesTitle: 'No time to join yet?',
-    updatesText: "Leave your name and email, and we'll let you know about new sessions.",
+    updatesText: "Fill in your details, and we'll let you know about new sessions.",
     updatesJoin: 'Keep me posted',
     thanksUpdates: "Thank you! We'll let you know about new sessions. :)",
     errReturning: 'Please tell us whether you have signed up before.',
@@ -445,15 +445,15 @@ function showMsg(kind, key, opts) {
   renderMessage();
 }
 
-// Newcomers give email and instrument (required) and a few optional things.
-// People who want to stay in touch give their email (also returning players).
+// Newcomers, and people who want to stay in touch, give email and instrument
+// (required) and a few optional things. Returning players only give their name.
 function updateFields() {
   const isNew = !!form.querySelector('input[name=returning][value=no]:checked');
   const updates = !!form.querySelector('input[name=updates]:checked');
-  $('new-fields').hidden = !(isNew || updates);
-  $('new-fields').querySelectorAll('.new-only').forEach((f) => { f.hidden = !isNew; });
-  $('email').required = isNew || updates;
-  $('instrument').required = isNew;
+  const details = isNew || updates;
+  $('new-fields').hidden = !details;
+  $('email').required = details;
+  $('instrument').required = details;
 }
 form.addEventListener('change', (e) => {
   if (e.target.name === 'returning' || e.target.name === 'updates') updateFields();
@@ -479,18 +479,19 @@ form.addEventListener('submit', async (e) => {
   if (!events.length && !updates) return showMsg('err', 'errChoose');
   if (events.length && !returning) return showMsg('err', 'errReturning');
   if (!name) { $('name').focus(); return showMsg('err', 'errName'); }
-  if ((isNew || updates) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('email').focus(); return showMsg('err', 'errEmail'); }
-  if (isNew && events.length && !instrument) { $('instrument').focus(); return showMsg('err', 'errInstrument'); }
+  const details = isNew || updates;
+  if (details && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('email').focus(); return showMsg('err', 'errEmail'); }
+  if (details && !instrument) { $('instrument').focus(); return showMsg('err', 'errInstrument'); }
 
   const payload = {
     events,
     updates,
     returning: !isNew,
     name,
-    email: isNew || updates ? email : '',
-    instrument: isNew ? instrument : '',
-    experience: isNew ? v('experience') : '',
-    note: isNew ? v('note') : '',
+    email: details ? email : '',
+    instrument: details ? instrument : '',
+    experience: details ? v('experience') : '',
+    note: details ? v('note') : '',
     website: v('website')
   };
 
