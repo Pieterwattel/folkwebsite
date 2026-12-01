@@ -230,6 +230,8 @@ function showView() {
   const changed = view !== currentView;
   currentView = view;
   document.body.className = 'view-' + view;
+  // leaving the tunes page stops any tune recording
+  if (view !== 'tunes') document.querySelectorAll('.tune-audio').forEach((el) => el.pause());
 
   if (view === 'home') {
     // links like #how / #about scroll the white text panel
