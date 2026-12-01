@@ -221,6 +221,15 @@ body.view-home #lang-button { display: none; }
   height: 2px;
   background: rgba(0, 0, 0, .35);
 }
+.session-more {
+  margin-left: .8em;
+  color: var(--maroon);
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-underline-offset: .15em;
+}
+.session-more:hover { color: var(--maroon-dark); }
 .session-emoji {
   display: inline-block;
   width: 1.3em;              /* same width for every symbol, so the text lines up */

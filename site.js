@@ -58,6 +58,7 @@ const T = {
     noneHome: 'Er zijn nu geen sessies gepland. Kijk binnenkort weer!',
     homeLoadError: 'De sessies kunnen nu niet geladen worden. Wil je meedoen? Mail naar ',
     full: 'vol',
+    moreInfo: 'meer info',
     spotsLeft: 'Nog {n} van de {max} plekken vrij',
     join: 'Ik doe mee',
     noneSignup: 'Er zijn nu geen komende sessies. Kijk binnenkort weer!',
@@ -94,6 +95,7 @@ const T = {
     noneHome: 'No sessions planned right now. Check back soon!',
     homeLoadError: "The sessions can't be loaded right now. To join one, email ",
     full: 'full',
+    moreInfo: 'more info',
     spotsLeft: '{n} of {max} spots left',
     join: "I'll join",
     noneSignup: 'There are no upcoming sessions right now. Check back soon!',
@@ -302,6 +304,10 @@ function renderHomeSessions() {
     icon.setAttribute('aria-hidden', 'true');
     li.append(icon, ev.event + (ev.date ? ' · ' + longDate(ev.date) : ''));
     if (ev.full) li.append(el('span', 'session-full', t('full').toUpperCase()));
+    // "meer info" link to the sign-up view
+    const more = el('a', 'session-more', t('moreInfo'));
+    more.href = '#aanmelden';
+    li.append(more);
     return li;
   }));
 }
