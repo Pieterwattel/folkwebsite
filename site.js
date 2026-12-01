@@ -646,8 +646,12 @@ $('tune-month-link').addEventListener('click', (e) => {
   e.preventDefault();
   if (location.hash !== '#tunes') { location.hash = '#tunes'; }
   const card = $(e.currentTarget.dataset.target);
-  const bar = document.querySelector('.tunes-bar').getBoundingClientRect().bottom;
-  window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - bar - 12, behavior: 'smooth' });
+  const offset = () => card.getBoundingClientRect().top - document.querySelector('.tunes-bar').getBoundingClientRect().bottom - 12;
+  window.scrollTo({ top: window.scrollY + offset(), behavior: 'smooth' });
+  // sheet music above may still be loading and push the tune down: correct afterwards
+  [900, 1800].forEach((ms) => setTimeout(() => {
+    if (Math.abs(offset()) > 4) window.scrollTo({ top: window.scrollY + offset() });
+  }, ms));
 });
 
 /* ============================================================
