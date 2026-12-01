@@ -176,6 +176,8 @@ const EN = {
   submit: 'Sign me up',
   cancel: 'Signed up but can\'t make it? To cancel, send an email to <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.',
   tunesBack: '&larr; back to Folkmuziek Utrecht',
+  tuneMonth: 'Tune of the month:',
+  tuneMonthTag: 'Tune of the month',
   tunebookCredit: 'Many of the tunes, as they are written here, come from this tunebook. It also has extra information about the tunes, and the explanation of how sessions work is well worth reading. Credits to Tijn Berends. <a href="assets/The-Dutch-Session-Tunebook-2nd-ed.pdf" download>Download The Dutch Session Tunebook (2nd edition)</a>',
   moreTunes: 'more tunes (sorted from most to least popular)'
 };
@@ -638,6 +640,15 @@ function updateTunesLevel() {
   $('tunes-level').textContent = name;
 }
 window.addEventListener('scroll', updateTunesLevel, { passive: true });
+
+// 'Tune van de maand': scroll to that tune, just below the sticky bar
+$('tune-month-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (location.hash !== '#tunes') { location.hash = '#tunes'; }
+  const card = $(e.currentTarget.dataset.target);
+  const bar = document.querySelector('.tunes-bar').getBoundingClientRect().bottom;
+  window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - bar - 12, behavior: 'smooth' });
+});
 
 /* ============================================================
    Start

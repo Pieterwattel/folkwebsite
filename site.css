@@ -610,6 +610,9 @@ body.view-home #lang-button { display: none; }
 }
 .tunes-back { margin: 0 0 .65rem; padding-right: 9rem; }   /* right: room for the language button */
 .tunes-back a, .tune-card a, .more-tunes a { color: var(--maroon); font-weight: 700; }
+.tune-month { margin: 0 0 .65rem; font-weight: 700; }
+.tune-month a { color: var(--maroon); }
+.tune-month-tag { width: fit-content; margin: 0 0 .6rem; padding: .08em .3em; background: var(--yellow); font-size: 1.1rem; font-weight: 800; }
 .tunes-heading { display: flex; align-items: center; gap: 1rem; }
 #tunes h1 {
   width: fit-content;
