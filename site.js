@@ -578,6 +578,13 @@ audioToggle.addEventListener('click', () => {
   else { audio.pause(); showAudioState(); }
 });
 audio.addEventListener('play', showAudioState);
+// only one recording at a time: a tune recording pauses the background music and the other tunes
+const tuneAudios = document.querySelectorAll('.tune-audio');
+tuneAudios.forEach((el) => el.addEventListener('play', () => {
+  if (!audio.paused) audio.pause();
+  tuneAudios.forEach((other) => { if (other !== el) other.pause(); });
+}));
+audio.addEventListener('play', () => tuneAudios.forEach((el) => el.pause()));
 audio.addEventListener('pause', showAudioState);
 
 /* ============================================================
