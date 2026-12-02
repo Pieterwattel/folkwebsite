@@ -9,11 +9,9 @@ function doPost(e) {
     body = e.parameter || {};
   }
 
+  // From the hidden video page: a message, or "no permission" for the videos.
   if (body.type === "geen-toestemming") {
-    sendRefusal(body);
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return json(handleVideoMessage(body));
   }
 
   var sheet = findSheet(SpreadsheetApp.getActive());
@@ -34,15 +32,56 @@ function doPost(e) {
 
 var REFUSAL_EMAIL = "folkmuziekutrecht@gmail.com";
 
-// From the hidden video page: someone does not give permission for a video.
-function sendRefusal(body) {
-  var naam = String(body.naam || "").slice(0, 200);
-  var bericht = String(body.bericht || "").slice(0, 3000);
-  MailApp.sendEmail({
-    to: REFUSAL_EMAIL,
-    subject: (body.toestemming === "bericht" ? "Bericht video folksessie: " : "Geen toestemming video folksessie: ") + naam,
-    body: "Naam: " + naam + "\n\n" + bericht
-  });
+var VIDEO_TAB = "Video berichten";
+
+// Video page messages: first saved in full in the tab "Video berichten"
+// (so nothing is lost even if the email doesn't arrive), then emailed.
+function handleVideoMessage(body) {
+  var naam = String(body.naam || "").trim().slice(0, 200);
+  var bericht = String(body.bericht || "").trim().slice(0, 3000);
+  var geenToestemming = body.toestemming !== "bericht";
+  if (!naam || !bericht) return { ok: false, error: "missing" };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = SpreadsheetApp.getActive();
+    var sheet = ss.getSheetByName(VIDEO_TAB);
+    if (!sheet) {
+      sheet = ss.insertSheet(VIDEO_TAB);
+      sheet.appendRow(["Datum", "Naam", "Geeft geen toestemming", "Bericht"]);
+      sheet.setFrozenRows(1);
+      sheet.getRange(1, 1, 1, 4).setFontWeight("bold");
+      sheet.setColumnWidth(4, 500);
+    }
+    sheet.appendRow([new Date(), cell(naam), geenToestemming ? "JA" : "", safeText(bericht)]);
+  } finally {
+    lock.releaseLock();
+  }
+
+  var mailed = true;
+  try {
+    MailApp.sendEmail({
+      to: REFUSAL_EMAIL,
+      subject: (geenToestemming ? "Geen toestemming video folksessie: " : "Bericht video folksessie: ") + naam,
+      body: "Naam: " + naam + "\n\n" + bericht +
+        "\n\n(Ook bewaard in de tab '" + VIDEO_TAB + "' van de inschrijvingen-sheet.)"
+    });
+  } catch (err) {
+    mailed = false;   // the message is saved in the sheet anyway
+    console.error("Mail failed: " + err);
+  }
+  return { ok: true, mailed: mailed };
+}
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Like cell(), but keeps the whole message (up to 3000 characters).
+function safeText(value) {
+  var text = String(value || "");
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
 function findSheet(spreadsheet) {

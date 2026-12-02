@@ -1,5 +1,6 @@
-// Same Apps Script deployment as the signup form on the main page.
-// aanmeldingen.gs emails requests with type "geen-toestemming" to Pieter.
+// The old Apps Script deployment (apps-script/aanmeldingen.gs, attached to the
+// inschrijvingen sheet). It saves each message in the tab "Video berichten"
+// and emails it to folkmuziekutrecht@gmail.com.
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbzHjwtOrjf4AA1KqaM25kMwbx4ET1vx_bOAGJqNGJwNBbP0h5flHlL7jNj0wjjJoFKV/exec";
 
 const VIDEOS = [
@@ -126,10 +127,10 @@ refuseForm.addEventListener("submit", async (event) => {
     : "Alleen een bericht (geen bezwaar aangegeven).";
 
   try {
-    // Same type as before, so the deployed Apps Script still emails it.
-    await fetch(ENDPOINT, {
+    // text/plain keeps this a "simple" request. We read the script's answer,
+    // so the page only says "verstuurd" when the message really arrived.
+    const res = await fetch(ENDPOINT, {
       method: "POST",
-      mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         type: "geen-toestemming",
@@ -138,13 +139,15 @@ refuseForm.addEventListener("submit", async (event) => {
         bericht: regel + "\n\n" + bericht
       })
     });
+    const data = await res.json();
+    if (!data.ok) throw new Error("not saved");
     refuseForm.hidden = true;
     thanks.textContent = geenToestemming
       ? "Dankjewel, je bericht is verstuurd. We gebruiken deze video's niet zonder jouw toestemming."
       : "Dankjewel, je bericht is verstuurd.";
     thanks.hidden = false;
   } catch (error) {
-    formError.textContent = "Versturen is niet gelukt. Probeer het later nog eens.";
+    formError.textContent = "Versturen is niet gelukt. Probeer het later nog eens, of mail je bericht naar folkmuziekutrecht@gmail.com.";
     formError.hidden = false;
   }
 
