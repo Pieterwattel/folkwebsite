@@ -74,6 +74,13 @@ function handleVideoMessage(body) {
   return { ok: true, mailed: mailed };
 }
 
+// Run this once from the Apps Script editor: Google then asks permission to
+// send email, and a test mail arrives at folkmuziekutrecht@gmail.com.
+function testMail() {
+  MailApp.sendEmail(REFUSAL_EMAIL, "Test videopagina folksessie",
+    "Als je dit leest, kan het script mailen. Berichten van de videopagina komen nu hier aan.");
+}
+
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
