@@ -648,3 +648,6 @@ body.view-home #lang-button { display: none; }
   .tunes-back { padding-right: 0; padding-top: 2rem; }
   .tunes-main { padding-left: .75rem; padding-right: .75rem; }
 }
+
+/* small note next to a level heading on the tunes view */
+.level-note { margin-left: .3em; font-size: .75em; font-weight: 400; }

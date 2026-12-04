@@ -179,7 +179,8 @@ const EN = {
   tuneMonth: 'Tune of the month:',
   tuneMonthTag: 'Tune of the month',
   tunebookCredit: 'Many of the tunes, as they are written here, come from this tunebook. It also has extra information about the tunes, and the explanation of how sessions work is well worth reading. Credits to Tijn Berends. <a href="assets/The-Dutch-Session-Tunebook-2nd-ed.pdf" download>Download The Dutch Session Tunebook (2nd edition)</a>',
-  moreTunes: 'more tunes (sorted from most to least popular)'
+  moreTunes: 'more tunes (sorted from most to least popular)',
+  level1Note: '– we always play all of these'
 };
 
 // Remember the Dutch texts from index.html, so we can switch back.
